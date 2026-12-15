@@ -183,6 +183,7 @@ SGLANG_READS = {
         "apply_weights",
         "requantizes_experts",
         "use_marlin",
+        "use_flashinfer_cutedsl",
         "use_flashinfer_trtllm",
         "use_mega_moe_prefill",
         "runner",
@@ -451,16 +452,18 @@ def chain_reasons(layer) -> list[str]:
         ]
     reasons += _overridden(scheme, MiniMaxM3Nvfp4MoE, ("apply_weights",))
     if (
-        getattr(scheme, "requantizes_experts", False)
+        scheme.requantizes_experts
         or scheme.use_marlin
+        or scheme.use_flashinfer_cutedsl
         or not scheme.use_flashinfer_trtllm
         or scheme.use_mega_moe_prefill
     ):
         reasons.append(
             "the NVFP4 experts do not run on the TRT-LLM routed runner alone "
             f"(use_flashinfer_trtllm {scheme.use_flashinfer_trtllm}, marlin "
-            f"{scheme.use_marlin}, MegaMoE prefill {scheme.use_mega_moe_prefill}, "
-            f"requantized {getattr(scheme, 'requantizes_experts', False)})"
+            f"{scheme.use_marlin}, CuteDSL {scheme.use_flashinfer_cutedsl}, "
+            f"MegaMoE prefill {scheme.use_mega_moe_prefill}, "
+            f"requantized {scheme.requantizes_experts})"
         )
     runner = getattr(scheme, "runner", None)
     if not isinstance(runner, MoeRunner):
